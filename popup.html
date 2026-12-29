@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reddit Filter</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 300px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #141416;
+      color: #f2f2f3;
+      padding: 14px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .subtitle {
+      font-size: 11px;
+      color: #9b9ba3;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: #1f1f23;
+      border: 1px solid #2d2d33;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .count {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ff5a1f;
+      line-height: 1.1;
+    }
+    .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #9b9ba3;
+      margin-top: 4px;
+    }
+    .section {
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #b4b4bc;
+      margin-bottom: 6px;
+    }
+    .filter-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .filter-input {
+      flex: 1;
+      min-width: 0;
+      background: #1f1f23;
+      border: 1px solid #32323a;
+      border-radius: 7px;
+      padding: 6px 8px;
+      color: #f2f2f3;
+      font-size: 12px;
+      outline: none;
+    }
+    .filter-input:focus {
+      border-color: #ff5a1f;
+    }
+    .add-btn {
+      width: auto;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: none;
+      background: #ff5a1f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add-btn:hover {
+      background: #e54d16;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 84px;
+      overflow-y: auto;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #232329;
+      border: 1px solid #34343d;
+      border-radius: 999px;
+      padding: 3px 8px 3px 10px;
+      font-size: 11px;
+      color: #e6e6ea;
+      max-width: 100%;
+    }
+    .chip-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chip-remove {
+      width: auto;
+      background: none;
+      border: none;
+      color: #9b9ba3;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .chip-remove:hover {
+      color: #ff5a1f;
+      background: none;
+    }
+    .recent-list {
+      list-style: none;
+      max-height: 110px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .recent-item {
+      font-size: 11px;
+      line-height: 1.3;
+      color: #d7d7dc;
+      background: #1f1f23;
+      border-radius: 6px;
+      padding: 6px 8px;
+      word-break: break-word;
+    }
+    .empty {
+      font-size: 11px;
+      color: #7c7c85;
+      padding: 4px 0;
+    }
+    .reset-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid #32323a;
+      background: #232328;
+      color: #f2f2f3;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .reset-btn:hover {
+      background: #2d2d34;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img class="logo" src="icons/icon48.png" alt="Logo" />
+    <div>
+      <div class="title">Reddit Post Filter</div>
+      <div class="subtitle">Hiding posts matching your filters</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <div class="count" id="session-count">0</div>
+      <div class="label">Live Session</div>
+    </div>
+    <div class="card">
+      <div class="count" id="tab-count">0</div>
+      <div class="label">This Tab</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Custom Filters (phrases, words, names)</div>
+    <form class="filter-form" id="filter-form">
+      <input
+        class="filter-input"
+        id="filter-input"
+        type="text"
+        placeholder="e.g. john doe, i just built"
+        autocomplete="off"
+      />
+      <button class="add-btn" type="submit">Add</button>
+    </form>
+    <div class="chips" id="filter-chips"></div>
+    <div class="empty" id="filters-empty" style="display:none;">No active filters. Add one above.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Recently Blocked</div>
+    <ul class="recent-list" id="recent-list"></ul>
+    <div class="empty" id="empty-state">No posts blocked yet in this session.</div>
+  </div>
+
+  <button class="reset-btn" id="reset-btn" type="button">Reset Session Counter</button>
+
+  <script src="popup.js"></script>
+</body>
+</html>
